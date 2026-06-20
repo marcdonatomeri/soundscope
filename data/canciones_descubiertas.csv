@@ -1,0 +1,87 @@
+Artist,Track,Cluster,Url_spotify,Uri,Danceability,Energy,Loudness,Speechiness,Acousticness,Instrumentalness,Liveness,Valence,Tempo
+Quevedo,EL BAIFO,0,https://open.spotify.com/track/3e9zgP2N318DmC6qP7kdNj,spotify:track:3e9zgP2N318DmC6qP7kdNj,0.85,0.72,-4.5,0.18,0.03,0.0,0.1,0.55,98.0
+Quevedo,HIJO DE VOLCÁN,0,https://open.spotify.com/track/2puLgkBRJq1qCeKizK8NDK,spotify:track:2puLgkBRJq1qCeKizK8NDK,0.85,0.75,-4.5,0.15,0.03,0.0005,0.08,0.62,98.0
+Myke Towers,LALA,4,https://open.spotify.com/track/7ABLbnD53cQK00mhcaOUVG,spotify:track:7ABLbnD53cQK00mhcaOUVG,0.91,0.72,-3.8,0.11,0.02,0.0,0.08,0.8,98.5
+KAROL G,Qlona,4,https://open.spotify.com/track/5RqSsdzTNPX1uzkmlHCFvK,spotify:track:5RqSsdzTNPX1uzkmlHCFvK,0.91,0.72,-3.8,0.11,0.04,0.0005,0.08,0.78,99.5
+Quevedo,Columbia,4,https://open.spotify.com/track/0uqt3MShCD4uYCIRNm6d4o,spotify:track:0uqt3MShCD4uYCIRNm6d4o,0.865,0.678,-4.25,0.115,0.032,0.0,0.085,0.82,98.5
+Rauw Alejandro,Punto 40,4,https://open.spotify.com/track/4UGqAW9i7NtE5mW9xzm6yk,spotify:track:4UGqAW9i7NtE5mW9xzm6yk,0.91,0.78,-3.8,0.15,0.04,0.0,0.08,0.79,98.5
+Feid,Ferxxo 100,4,https://open.spotify.com/track/1sbNEFiURUYfy024cJX8JG,spotify:track:1sbNEFiURUYfy024cJX8JG,0.86,0.72,-3.8,0.15,0.03,0.0,0.08,0.78,98.5
+Bad Bunny,Me Porto Bonito,4,https://open.spotify.com/track/6Sq7ltF9Qa7SNFBsV5Cogx,spotify:track:6Sq7ltF9Qa7SNFBsV5Cogx,0.915,0.78,-3.85,0.16,0.035,0.0,0.08,0.81,94.5
+Ozuna,Hey Mor,4,https://open.spotify.com/track/1zsPaEkglFvxjAhrM8yhpr,spotify:track:1zsPaEkglFvxjAhrM8yhpr,0.865,0.705,-4.55,0.115,0.035,0.0,0.08,0.7,98.5
+Bad Bunny,Where She Goes,2,https://open.spotify.com/track/7ro0hRteUMfnOioTFI5TG1,spotify:track:7ro0hRteUMfnOioTFI5TG1,0.83,0.75,-3.8,0.22,0.03,5e-06,0.08,0.5,88.0
+Feid,CLASSY 101,4,https://open.spotify.com/track/1hZsWUnLbqRw09jLAMQSsb,spotify:track:1hZsWUnLbqRw09jLAMQSsb,0.915,0.78,-3.85,0.165,0.045,0.0,0.105,0.82,98.5
+Bad Bunny,La Corriente,4,https://open.spotify.com/track/1797zYiX4cKosMH836X9Gt,spotify:track:1797zYiX4cKosMH836X9Gt,0.91,0.78,-3.85,0.16,0.045,0.0008,0.11,0.79,100.05
+Bad Bunny,Monaco,4,https://open.spotify.com/track/4MjDJD8cW7iVeWInc2Bdyj,spotify:track:4MjDJD8cW7iVeWInc2Bdyj,0.81,0.72,-4.2,0.18,0.03,0.0005,0.11,0.58,96.5
+Bad Bunny,Perro Negro,4,https://open.spotify.com/track/7iQXYTyuG13aoeHxGG28Nh,spotify:track:7iQXYTyuG13aoeHxGG28Nh,0.91,0.72,-3.8,0.155,0.035,0.0,0.11,0.68,98.5
+Wisin & Yandel,Besos Moja2,4,https://open.spotify.com/track/6OzUIp8KjuwxJnCWkXp1uL,spotify:track:6OzUIp8KjuwxJnCWkXp1uL,0.89,0.72,-3.8,0.135,0.035,0.0,0.08,0.78,96.5
+Bad Bunny,Diles,2,https://open.spotify.com/track/6C1RD7YQVvt3YQj0CmuTeu,spotify:track:6C1RD7YQVvt3YQj0CmuTeu,0.78,0.72,-4.5,0.28,0.03,0.0,0.1,0.48,148.0
+Bad Bunny,Soy Peor,2,https://open.spotify.com/track/1JxhrUWZjuI8AOjDJ1JpMN,spotify:track:1JxhrUWZjuI8AOjDJ1JpMN,0.78,0.72,-4.5,0.28,0.03,0.0003,0.11,0.25,90.0
+Maluma,Cuatro Babys,2,https://open.spotify.com/track/0JoHqmlqE0W0i9prt6kcHR,spotify:track:0JoHqmlqE0W0i9prt6kcHR,0.83,0.75,-3.8,0.22,0.035,0.0,0.08,0.48,96.5
+Bad Bunny,Tú No Metes Cabra,2,https://open.spotify.com/track/43SMQMC2X2fAOuTPRnSGrG,spotify:track:43SMQMC2X2fAOuTPRnSGrG,0.78,0.8,-4.2,0.48,0.015,0.0005,0.08,0.58,145.0
+Bad Bunny,Sensualidad,4,https://open.spotify.com/track/5hcisvFMidkMJlElTO9Qmw,spotify:track:5hcisvFMidkMJlElTO9Qmw,0.905,0.71,-4.15,0.135,0.03,0.0,0.08,0.78,94.0
+Nio Garcia,Te Boté - Remix,4,https://open.spotify.com/track/3V8UKqhEK5zBkBb6d6ub8i,spotify:track:3V8UKqhEK5zBkBb6d6ub8i,0.89,0.72,-3.8,0.145,0.015,0.0,0.07,0.8,96.0
+Paulo Londra,Adán y Eva,4,https://open.spotify.com/track/132ALUzVLmqYB4UsBj5qD6,spotify:track:132ALUzVLmqYB4UsBj5qD6,0.85,0.7,-4.5,0.15,0.03,5e-05,0.08,0.78,98.0
+Bad Bunny,Vete,2,https://open.spotify.com/track/2n7ohqg1s68ToAHh4u9mcW,spotify:track:2n7ohqg1s68ToAHh4u9mcW,0.81,0.71,-4.2,0.22,0.04,5e-05,0.09,0.45,93.5
+Wisin & Yandel,Rakata,4,https://open.spotify.com/track/1kQqiC1rS1FiuVpeBKN0QN,spotify:track:1kQqiC1rS1FiuVpeBKN0QN,0.915,0.83,-3.85,0.155,0.035,0.0,0.085,0.85,98.5
+Baby Ranks,Mayor Que Yo,4,https://open.spotify.com/track/7pMWE6h8thBOq9YnFzBEpy,spotify:track:7pMWE6h8thBOq9YnFzBEpy,0.91,0.75,-3.8,0.15,0.02,0.0005,0.08,0.85,96.5
+Aventura,Ella y Yo,4,https://open.spotify.com/track/6G4U9avyBNEfP0fAIduev3,spotify:track:6G4U9avyBNEfP0fAIduev3,0.81,0.67,-4.2,0.105,0.42,5e-05,0.08,0.53,128.5
+Quevedo,CAPRICHOSO,4,https://open.spotify.com/track/0Cmory9wYjuRek1NWROb9Y,spotify:track:0Cmory9wYjuRek1NWROb9Y,0.865,0.75,-4.5,0.18,0.035,0.0,0.08,0.78,96.0
+Bad Bunny,Safaera,3,https://open.spotify.com/track/2DEZmgHKAvm41k4J3R2E9Y,spotify:track:2DEZmgHKAvm41k4J3R2E9Y,0.92,0.78,-3.85,0.22,0.03,0.0005,0.08,0.85,96.5
+Bad Bunny,Dakiti,3,https://open.spotify.com/track/4MzXwWMhyBbmu6hOcLVD49,spotify:track:4MzXwWMhyBbmu6hOcLVD49,0.89,0.65,-4.2,0.145,0.035,5e-06,0.08,0.68,98.5
+Bad Bunny,Callaíta,3,https://open.spotify.com/track/71wFwRo8xGc4lrcyKwsvba,spotify:track:71wFwRo8xGc4lrcyKwsvba,0.85,0.65,-4.5,0.14,0.02,0.0,0.08,0.55,92.0
+Bad Bunny,Mia,3,https://open.spotify.com/track/3gE4eQH3K83Sght0ZLvuBK,spotify:track:3gE4eQH3K83Sght0ZLvuBK,0.85,0.65,-4.5,0.15,0.03,0.0,0.09,0.68,97.0
+J Balvin,Mi Gente,3,https://open.spotify.com/track/7COfe3P7KgfwDwIRB8LIDw,spotify:track:7COfe3P7KgfwDwIRB8LIDw,0.91,0.78,-3.8,0.11,0.03,0.0,0.07,0.83,104.98
+J Balvin,Ginza,3,https://open.spotify.com/track/2C2TGgFzrTRIOdQS1vUN5h,spotify:track:2C2TGgFzrTRIOdQS1vUN5h,0.9,0.75,-4.5,0.15,0.03,0.002,0.08,0.8,99.5
+Anuel AA,China,3,https://open.spotify.com/track/0KkIkfsLEJbrcIhYsCL7L5,spotify:track:0KkIkfsLEJbrcIhYsCL7L5,0.89,0.78,-3.8,0.18,0.025,0.0,0.11,0.85,98.0
+Anuel AA,Secreto,3,https://open.spotify.com/track/5W83ErFkO3aKAIS1WMi6u0,spotify:track:5W83ErFkO3aKAIS1WMi6u0,0.865,0.72,-4.25,0.145,0.035,0.0,0.08,0.71,94.5
+Anuel AA,Ella Quiere Beber,3,https://open.spotify.com/track/3f5lA8nnc4YYF1qf78WpHw,spotify:track:3f5lA8nnc4YYF1qf78WpHw,0.89,0.72,-4.2,0.13,0.025,0.0,0.08,0.78,96.0
+KAROL G,Tusa,3,https://open.spotify.com/track/7k4t7uLgtOxPwTpFmtJNTY,spotify:track:7k4t7uLgtOxPwTpFmtJNTY,0.85,0.72,-3.8,0.11,0.03,0.0,0.08,0.68,100.0
+KAROL G,BICHOTA,1,https://open.spotify.com/track/1WvrDdouh6C51In1SdATbq,spotify:track:1WvrDdouh6C51In1SdATbq,0.9,0.78,-3.8,0.15,0.03,0.0,0.08,0.82,93.0
+KAROL G,TQG,3,https://open.spotify.com/track/0DWdj2oZMBFSzRsi2Cvfzf,spotify:track:0DWdj2oZMBFSzRsi2Cvfzf,0.87,0.75,-3.8,0.13,0.045,0.0,0.08,0.68,99.5
+Becky G,MAMIII,3,https://open.spotify.com/track/7FlQk2gJ6TBrHHiidvdR2O,spotify:track:7FlQk2gJ6TBrHHiidvdR2O,0.905,0.72,-3.85,0.105,0.035,0.0,0.075,0.78,95.0
+Becky G,Sin Pijama,3,https://open.spotify.com/track/62vDrkBEyJYEOFj1ScBqM7,spotify:track:62vDrkBEyJYEOFj1ScBqM7,0.905,0.735,-3.95,0.155,0.035,0.0,0.075,0.805,94.0
+ROSALÍA,Beso,3,https://open.spotify.com/track/609E1JCInJncactoMmkDon,spotify:track:609E1JCInJncactoMmkDon,0.83,0.62,-4.5,0.105,0.07,0.0005,0.08,0.7,92.5
+Mora,Volando - Remix,3,https://open.spotify.com/track/0G2zPzWqVjR68iNPmx2TBe,spotify:track:0G2zPzWqVjR68iNPmx2TBe,0.83,0.72,-4.2,0.18,0.045,0.0005,0.08,0.48,98.5
+Bad Bunny,Una Vez,3,https://open.spotify.com/track/5J7teKIJGtqVypgYI6sqXj,spotify:track:5J7teKIJGtqVypgYI6sqXj,0.87,0.675,-4.5,0.165,0.025,0.0,0.1,0.52,96.0
+Bad Gyal,Chulo pt.2,3,https://open.spotify.com/track/1NCF4UUsuT6Xzw2Zxd43PJ,spotify:track:1NCF4UUsuT6Xzw2Zxd43PJ,0.905,0.785,-4.15,0.135,0.045,0.0,0.08,0.81,99.5
+Marshmello,El Merengue,3,https://open.spotify.com/track/51FvjPEGKq2zByeeEQ43V9,spotify:track:51FvjPEGKq2zByeeEQ43V9,0.915,0.82,-3.85,0.105,0.025,0.0,0.08,0.9,128.0
+Feid,LUNA,3,https://open.spotify.com/track/7bywjHOc0wSjGGbj04XbVi,spotify:track:7bywjHOc0wSjGGbj04XbVi,0.9,0.75,-4.2,0.12,0.04,0.0003,0.11,0.7,98.5
+Feid,Castigo,3,https://open.spotify.com/track/18pWcEUcUJpBFs7eNBsBht,spotify:track:18pWcEUcUJpBFs7eNBsBht,0.85,0.75,-4.5,0.13,0.02,0.0005,0.1,0.78,98.0
+Duki,Goteo,0,https://open.spotify.com/track/1EoEU4HY57qaITp06TkC6B,spotify:track:1EoEU4HY57qaITp06TkC6B,0.78,0.77,-4.1,0.38,0.02,0.0,0.11,0.55,155.0
+Nicki Nicole,Colocao,0,https://open.spotify.com/track/7MCFjPDImfjQv7GynHgVrR,spotify:track:7MCFjPDImfjQv7GynHgVrR,0.78,0.68,-5.1,0.39,0.045,0.0,0.12,0.58,170.0
+Don Omar,Taboo,3,https://open.spotify.com/track/4cyYC67XY3weSVmSLdKLP8,spotify:track:4cyYC67XY3weSVmSLdKLP8,0.91,0.78,-3.85,0.13,0.04,0.0,0.08,0.83,98.5
+Wisin & Yandel,Pegao,1,https://open.spotify.com/track/7uEJAAtb6rCp4QYQRIyWy2,spotify:track:7uEJAAtb6rCp4QYQRIyWy2,0.91,0.8,-3.8,0.16,0.04,0.0005,0.08,0.85,97.0
+Wisin & Yandel,Noche de Sexo,3,https://open.spotify.com/track/4kAtRwNRLMKuoCbxMSxUGI,spotify:track:4kAtRwNRLMKuoCbxMSxUGI,0.9,0.75,-4.5,0.15,0.05,0.0,0.1,0.78,98.0
+Daddy Yankee,Rompe,1,https://open.spotify.com/track/4Xtlw8oXkIOvzV7crUBKeZ,spotify:track:4Xtlw8oXkIOvzV7crUBKeZ,0.92,0.78,-3.85,0.15,0.03,0.0,0.08,0.85,99.5
+Don Omar,Conteo,1,https://open.spotify.com/track/4faQPCxOllqodjw02kmRAu,spotify:track:4faQPCxOllqodjw02kmRAu,0.91,0.78,-3.85,0.115,0.035,0.0,0.075,0.85,94.5
+Taylor Swift,Cruel Summer,1,https://open.spotify.com/track/1BxfuPKGuaTgP7aM0Bbdwr,spotify:track:1BxfuPKGuaTgP7aM0Bbdwr,0.75,0.78,-4.5,0.055,0.005,0.0,0.09,0.65,172.0
+Dua Lipa,Levitating,1,https://open.spotify.com/track/5nujrmhLynf4yMoMtj8AQF,spotify:track:5nujrmhLynf4yMoMtj8AQF,0.86,0.77,-3.5,0.035,0.003,0.0,0.06,0.89,103.0
+The Kid LAROI,Stay,4,https://open.spotify.com/track/567e29TDzLwZwfDuEpGTwo,spotify:track:567e29TDzLwZwfDuEpGTwo,0.705,0.81,-3.95,0.058,0.007,0.0,0.11,0.52,169.0
+Olivia Rodrigo,vampire,4,https://open.spotify.com/track/1kuGVB7EU95pJObxwvfwKS,spotify:track:1kuGVB7EU95pJObxwvfwKS,0.48,0.68,-4.8,0.035,0.45,0.0,0.11,0.28,138.0
+Doja Cat,Paint The Town Red,0,https://open.spotify.com/track/2IGMVunIBsBLtEQyoI1Mu7,spotify:track:2IGMVunIBsBLtEQyoI1Mu7,0.8,0.75,-4.5,0.3,0.05,0.0,0.12,0.55,160.0
+Dua Lipa,Dance The Night,1,https://open.spotify.com/track/1vYXt7VSjH9JIM5oRRo7vA,spotify:track:1vYXt7VSjH9JIM5oRRo7vA,0.81,0.79,-3.7,0.048,0.025,0.0,0.11,0.83,116.0
+Drake,Rich Flex,0,https://open.spotify.com/track/1bDbXMyjaUIooNwFE9wn0N,spotify:track:1bDbXMyjaUIooNwFE9wn0N,0.78,0.75,-4.8,0.45,0.03,5e-05,0.12,0.68,148.0
+Gunna,fukumean,0,https://open.spotify.com/track/4rXLjWdF2ZZpXCVTfWcshS,spotify:track:4rXLjWdF2ZZpXCVTfWcshS,0.81,0.68,-4.5,0.42,0.025,1e-05,0.11,0.58,142.5
+Travis Scott,FE!N,0,https://open.spotify.com/track/42VsgItocQwOQC3XWZ8JNA,spotify:track:42VsgItocQwOQC3XWZ8JNA,0.78,0.85,-4.5,0.48,0.03,0.0,0.12,0.4,148.0
+Jack Harlow,Lovin On Me,0,https://open.spotify.com/track/4xhsWYTOGcal8zt0J161CU,spotify:track:4xhsWYTOGcal8zt0J161CU,0.83,0.72,-4.8,0.35,0.005,0.0,0.11,0.7,93.0
+Kendrick Lamar,Not Like Us,0,https://open.spotify.com/track/6AI3ezQ4o3HUoP6Dhudph3,spotify:track:6AI3ezQ4o3HUoP6Dhudph3,0.83,0.8,-4.1,0.48,0.035,0.0,0.12,0.52,104.0
+Eminem,Lose Yourself,0,https://open.spotify.com/track/1v7L65Lzy0j0vdpRjJewt1,spotify:track:1v7L65Lzy0j0vdpRjJewt1,0.6,0.84,-4.8,0.5,0.04,0.0,0.11,0.45,171.5
+Queen,Bohemian Rhapsody,4,https://open.spotify.com/track/4u7EnebtmKWzUH433cf5Qv,spotify:track:4u7EnebtmKWzUH433cf5Qv,0.42,0.78,-4.7,0.045,0.12,0.0,0.1,0.42,118.0
+David Guetta,Titanium,1,https://open.spotify.com/track/0TDLuuLlV54CkRRUOahJb4,spotify:track:0TDLuuLlV54CkRRUOahJb4,0.78,0.85,-3.8,0.045,0.008,0.0,0.085,0.75,128.0
+The Chainsmokers,Closer,1,https://open.spotify.com/track/7BKLCZ1jbUBVqRi2FVlTVw,spotify:track:7BKLCZ1jbUBVqRi2FVlTVw,0.78,0.75,-4.2,0.045,0.015,0.0,0.08,0.62,98.0
+Calvin Harris,One Kiss,1,https://open.spotify.com/track/7ef4DlsgrMEH11cDZd32M6,spotify:track:7ef4DlsgrMEH11cDZd32M6,0.89,0.82,-3.8,0.045,0.005,0.0,0.085,0.91,124.0
+Jack Ü,Where Are Ü Now,1,https://open.spotify.com/track/66hayvUbTotekKU3H4ta1f,spotify:track:66hayvUbTotekKU3H4ta1f,0.8,0.82,-3.5,0.055,0.005,0.0,0.09,0.65,128.0
+Swedish House Mafia,Don't You Worry Child,1,https://open.spotify.com/track/2V65y3PX4DkRhy1djlxd9p,spotify:track:2V65y3PX4DkRhy1djlxd9p,0.8,0.88,-3.5,0.045,0.008,0.0,0.12,0.58,128.0
+Quevedo,MR. MOONDIAL,4,https://open.spotify.com/track/67LKV40NfSSGIJnm0xz6fi,spotify:track:67LKV40NfSSGIJnm0xz6fi,0.83,0.78,-4.2,0.18,0.035,0.0,0.11,0.72,98.0
+Extremoduro,La vereda de la puerta de atrás,1,https://open.spotify.com/track/4kJP8Z888wREJ8bRMWNMuk,spotify:track:4kJP8Z888wREJ8bRMWNMuk,0.485,0.895,-4.35,0.047,0.008,0.0,0.125,0.55,128.5
+Anabella Queen,Mamá,4,https://open.spotify.com/track/2hzZIhg51wC9ew8qMPOYhJ,spotify:track:2hzZIhg51wC9ew8qMPOYhJ,0.81,0.72,-4.15,0.095,0.18,5e-05,0.11,0.88,98.5
+Gorillaz,Tormenta (feat. Bad Bunny),0,https://open.spotify.com/track/38UYeBLfvpnDSG9GznZdnL,spotify:track:38UYeBLfvpnDSG9GznZdnL,0.7,0.6,-4.5,0.13,0.07,0.0,0.09,0.48,98.0
+Extremoduro,Si te vas...,2,https://open.spotify.com/track/2x59pa3xDf8hHZ4N3f5fGQ,spotify:track:2x59pa3xDf8hHZ4N3f5fGQ,0.48,0.88,-4.6,0.045,0.008,0.0,0.11,0.42,125.0
+Tainy,PARANORMAL,1,https://open.spotify.com/track/2ynaxymuvgAHsRBOqE4XEq,spotify:track:2ynaxymuvgAHsRBOqE4XEq,0.835,0.75,-4.2,0.16,0.025,0.0,0.09,0.48,96.5
+Burial,Ghost Hardware,4,https://open.spotify.com/track/0jWyIL6ktFq0GCyPhAQTQx,spotify:track:0jWyIL6ktFq0GCyPhAQTQx,0.55,0.48,-6.5,0.055,0.003,0.08,0.09,0.23,132.0
+Adele,All I Ask,0,https://open.spotify.com/track/6DEMMeWXfmFAXgDUMMzeg6,spotify:track:6DEMMeWXfmFAXgDUMMzeg6,0.38,0.28,-8.5,0.031,0.87,1e-06,0.115,0.22,78.0
+Cruz Cafuné,TURBO // Epifanía,2,https://open.spotify.com/track/04UsuCGu6llkgOldCUCgZo,spotify:track:04UsuCGu6llkgOldCUCgZo,0.72,0.7,-4.5,0.38,0.03,0.0,0.12,0.45,145.0
+The Cure,Lovesong - Remastered,3,https://open.spotify.com/track/2mIrfke7vosXAEWfz6ucyo,spotify:track:2mIrfke7vosXAEWfz6ucyo,0.62,0.68,-5.85,0.038,0.085,0.0,0.115,0.28,123.5
+Skrillex,Rumble,2,https://open.spotify.com/track/74fmYjFwt9CqEFAh8ybeBD,spotify:track:74fmYjFwt9CqEFAh8ybeBD,0.78,0.92,-3.2,0.22,0.008,5e-05,0.11,0.38,138.0
+Metallica,Battery,3,https://open.spotify.com/track/6UB9mShVLbMm0W4e6vud4C,spotify:track:6UB9mShVLbMm0W4e6vud4C,0.38,0.96,-3.2,0.045,0.012,0.0,0.11,0.22,198.0
+Martin Garrix,Animals,0,https://open.spotify.com/track/0A9mHc7oYUoCECqByV8cQR,spotify:track:0A9mHc7oYUoCECqByV8cQR,0.82,0.93,-3.0,0.055,0.003,0.22,0.08,0.75,128.0

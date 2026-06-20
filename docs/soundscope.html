@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoundScope</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --g: #1ed760;
+  --g2: #0f9e3f;
+  --gold: #f0b429;
+  --red: #e05c5c;
+  --bg: #080b0f;
+  --s1: #0e1218;
+  --s2: #141920;
+  --s3: #1c2330;
+  --border: rgba(255,255,255,0.07);
+  --text: #eef2f7;
+  --muted: #5a6478;
+  --muted2: #8892a4;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── BACKGROUND BLOBS ── */
+.bg-blobs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.blob{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(100px);
+  opacity:0.12;
+  animation:drift 20s ease-in-out infinite alternate;
+}
+.blob1{width:600px;height:600px;background:#1ed760;top:-200px;left:-200px;animation-delay:0s}
+.blob2{width:500px;height:500px;background:#3b82f6;bottom:-200px;right:-150px;animation-delay:-7s}
+.blob3{width:400px;height:400px;background:#8b5cf6;top:40%;left:50%;animation-delay:-14s}
+
+@keyframes drift{
+  0%{transform:translate(0,0) scale(1)}
+  100%{transform:translate(40px,30px) scale(1.05)}
+}
+
+/* ── LAYOUT ── */
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 1.25rem 6rem}
+
+/* ── HEADER ── */
+header{
+  text-align:center;
+  padding:3.5rem 1rem 2.5rem;
+  position:relative;
+}
+
+.logo-mark{
+  display:inline-flex;
+  align-items:center;
+  gap:0.6rem;
+  margin-bottom:0.75rem;
+}
+
+.logo-icon{
+  width:44px;height:44px;
+  background:var(--g);
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;
+  box-shadow:0 0 40px rgba(30,215,96,0.4);
+}
+
+.logo-text{
+  font-family:'Syne',sans-serif;
+  font-size:2rem;
+  font-weight:800;
+  letter-spacing:-0.03em;
+}
+
+.logo-text span{color:var(--g)}
+
+.header-sub{
+  font-size:0.75rem;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-top:0.25rem;
+}
+
+/* ── SEARCH CARD ── */
+.search-card{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:2rem;
+  margin-bottom:2.5rem;
+  backdrop-filter:blur(20px);
+  box-shadow:0 8px 60px rgba(0,0,0,0.5);
+  position:relative;
+  overflow:hidden;
+}
+
+.search-card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g),transparent);
+}
+
+.fields{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1rem;
+  margin-bottom:1.25rem;
+}
+@media(max-width:500px){.fields{grid-template-columns:1fr}}
+
+.field label{
+  display:block;
+  font-size:0.65rem;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:0.45rem;
+}
+
+.input-wrap{position:relative}
+
+.input-wrap svg{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--muted);pointer-events:none;
+}
+
+input[type=text]{
+  width:100%;
+  background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:0.9rem;
+  padding:0.8rem 1rem 0.8rem 2.6rem;
+  outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+input:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(30,215,96,0.12)}
+input::placeholder{color:var(--muted)}
+
+.btn-search{
+  width:100%;
+  background:linear-gradient(135deg,var(--g),#17b84f);
+  color:#000;
+  border:none;border-radius:10px;
+  font-family:'Syne',sans-serif;
+  font-size:0.9rem;font-weight:700;
+  letter-spacing:0.05em;
+  padding:0.9rem;
+  cursor:pointer;
+  transition:all 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:0.5rem;
+  box-shadow:0 4px 20px rgba(30,215,96,0.3);
+}
+.btn-search:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(30,215,96,0.45)}
+.btn-search:active{transform:translateY(0)}
+.btn-search:disabled{opacity:0.6;pointer-events:none}
+
+.spinner{
+  width:18px;height:18px;
+  border:2px solid rgba(0,0,0,0.2);
+  border-top-color:#000;
+  border-radius:50%;
+  animation:spin 0.65s linear infinite;
+  display:none;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-search.loading .btn-txt{display:none}
+.btn-search.loading .spinner{display:block}
+
+.error-box{
+  display:none;
+  background:rgba(224,92,92,0.1);
+  border:1px solid rgba(224,92,92,0.3);
+  border-radius:10px;
+  color:#e07070;
+  font-size:0.8rem;
+  padding:0.75rem 1rem;
+  margin-top:1rem;
+}
+
+/* ── RESULTS ── */
+#result{display:none;animation:fadeUp 0.5s ease forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HERO TRACK ── */
+.hero{
+  border-radius:20px;
+  overflow:hidden;
+  margin-bottom:1.5rem;
+  position:relative;
+  min-height:260px;
+  display:flex;align-items:flex-end;
+}
+
+.hero-bg{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  filter:blur(30px) brightness(0.3) saturate(1.4);
+  transform:scale(1.1);
+  z-index:0;
+}
+
+.hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(8,11,15,0.95) 0%, rgba(8,11,15,0.4) 60%, transparent 100%);
+  z-index:1;
+}
+
+.hero-content{
+  position:relative;z-index:2;
+  display:flex;align-items:flex-end;gap:1.5rem;
+  padding:2rem;width:100%;
+}
+
+.cover-art{
+  width:140px;height:140px;
+  border-radius:12px;
+  object-fit:cover;
+  box-shadow:0 12px 50px rgba(0,0,0,0.8);
+  flex-shrink:0;
+}
+
+.cover-placeholder{
+  width:140px;height:140px;
+  border-radius:12px;
+  background:var(--s3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;
+  flex-shrink:0;
+}
+
+.hero-meta{flex:1;min-width:0}
+
+.track-title{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(1.6rem,4vw,2.4rem);
+  font-weight:800;
+  letter-spacing:-0.02em;
+  line-height:1.1;
+  margin-bottom:0.4rem;
+  text-shadow:0 2px 20px rgba(0,0,0,0.5);
+}
+
+.track-artist-name{
+  font-size:1rem;
+  color:var(--g);
+  font-weight:500;
+  margin-bottom:0.6rem;
+}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.75rem}
+
+.pill{
+  font-size:0.65rem;
+  font-weight:500;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  padding:0.3rem 0.7rem;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,0.05);
+  color:var(--muted2);
+}
+.pill.green{border-color:rgba(30,215,96,0.4);color:var(--g);background:rgba(30,215,96,0.08)}
+.pill.red{border-color:rgba(224,92,92,0.4);color:var(--red);background:rgba(224,92,92,0.08)}
+
+/* ── SECTION HEADER ── */
+.sec-head{
+  font-size:0.6rem;
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:1rem;
+  display:flex;align-items:center;gap:0.75rem;
+}
+.sec-head::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── INFO GRID ── */
+.info-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  margin-bottom:1.5rem;
+}
+
+.info-cell{
+  background:var(--s1);
+  padding:1.25rem 1.25rem;
+  display:flex;flex-direction:column;gap:0.3rem;
+}
+
+.info-cell-label{
+  font-size:0.6rem;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+.info-cell-val{
+  font-family:'Syne',sans-serif;
+  font-size:1.05rem;
+  font-weight:700;
+  color:var(--text);
+  letter-spacing:-0.01em;
+}
+
+.info-cell-val.accent{color:var(--g)}
+.info-cell-val.gold{color:var(--gold)}
+.info-cell-val.sm{font-size:0.85rem;font-family:'Inter',sans-serif;font-weight:400}
+
+/* ── STATS BIG ── */
+.stats-trio{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1rem;
+  margin-bottom:1.5rem;
+}
+@media(max-width:500px){.stats-trio{grid-template-columns:1fr}}
+
+.stat-big{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.5rem 1.25rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+
+.stat-big::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:2px;
+}
+.stat-big.plays::before{background:linear-gradient(90deg,var(--g),#17b84f)}
+.stat-big.listeners::before{background:linear-gradient(90deg,#3b82f6,#8b5cf6)}
+.stat-big.ratio::before{background:linear-gradient(90deg,var(--gold),#e07c4a)}
+
+.stat-big-icon{font-size:1.5rem;margin-bottom:0.5rem}
+
+.stat-big-num{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(1.4rem,3vw,2rem);
+  font-weight:800;
+  letter-spacing:-0.03em;
+  line-height:1;
+  margin-bottom:0.35rem;
+}
+.stat-big.plays .stat-big-num{color:var(--g)}
+.stat-big.listeners .stat-big-num{color:#60a5fa}
+.stat-big.ratio .stat-big-num{color:var(--gold)}
+
+.stat-big-label{
+  font-size:0.65rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* ── BARS ── */
+.bar-section{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.5rem;
+  margin-bottom:1.5rem;
+}
+
+.bar-item{margin-bottom:1.1rem}
+.bar-item:last-child{margin-bottom:0}
+
+.bar-header{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:0.5rem;
+}
+
+.bar-name{font-size:0.78rem;color:var(--muted2)}
+.bar-value{font-size:0.78rem;font-weight:500;color:var(--text)}
+
+.bar-track{
+  height:5px;
+  background:var(--s3);
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.bar-fill{
+  height:100%;
+  border-radius:999px;
+  width:0%;
+  transition:width 1.2s cubic-bezier(0.16,1,0.3,1);
+}
+.bf-green{background:linear-gradient(90deg,var(--g),#17b84f)}
+.bf-blue{background:linear-gradient(90deg,#3b82f6,#8b5cf6)}
+.bf-gold{background:linear-gradient(90deg,var(--gold),#e07c4a)}
+
+/* ── TAGS ── */
+.tags-cloud{
+  display:flex;flex-wrap:wrap;gap:0.5rem;
+  margin-bottom:1.5rem;
+}
+
+.tag-chip{
+  font-size:0.72rem;
+  padding:0.4rem 0.85rem;
+  border-radius:999px;
+  border:1px solid var(--border);
+  color:var(--muted2);
+  background:var(--s1);
+  transition:all 0.15s;
+  cursor:default;
+}
+.tag-chip:hover{border-color:var(--g);color:var(--g)}
+.tag-chip.rank1{border-color:rgba(30,215,96,0.5);color:var(--g);background:rgba(30,215,96,0.08)}
+.tag-chip.rank2{border-color:rgba(240,180,41,0.5);color:var(--gold);background:rgba(240,180,41,0.08)}
+.tag-chip.rank3{border-color:rgba(139,92,246,0.5);color:#a78bfa;background:rgba(139,92,246,0.08)}
+
+/* ── COLLAB ARTISTS ── */
+.collabs{
+  display:flex;flex-wrap:wrap;gap:0.5rem;
+  margin-bottom:1.5rem;
+}
+.collab-chip{
+  display:flex;align-items:center;gap:0.4rem;
+  background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:0.45rem 0.85rem;
+  font-size:0.8rem;
+  color:var(--text);
+}
+.collab-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--g);
+  flex-shrink:0;
+}
+
+/* ── WIKI ── */
+.wiki-card{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.5rem;
+  margin-bottom:1.5rem;
+  position:relative;
+  overflow:hidden;
+}
+.wiki-card::before{
+  content:'';
+  position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(to bottom,var(--g),#17b84f);
+}
+.wiki-text{
+  font-size:0.82rem;
+  line-height:1.75;
+  color:var(--muted2);
+  padding-left:0.75rem;
+}
+.wiki-meta{
+  font-size:0.7rem;
+  color:var(--muted);
+  margin-top:0.75rem;
+  padding-left:0.75rem;
+  display:flex;gap:1.5rem;flex-wrap:wrap;
+}
+.wiki-meta span{display:flex;align-items:center;gap:0.3rem}
+
+/* ── COVER LINK ── */
+.cover-link-wrap{
+  margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.cover-preview{
+  width:64px;height:64px;
+  border-radius:8px;
+  object-fit:cover;
+}
+.cover-info{
+  flex:1;min-width:0;
+}
+.cover-url{
+  font-size:0.7rem;
+  color:var(--muted);
+  word-break:break-all;
+  margin-top:0.25rem;
+}
+.cover-url a{color:var(--g);text-decoration:none}
+.cover-url a:hover{text-decoration:underline}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .hero-content{flex-direction:column;align-items:flex-start}
+  .cover-art,.cover-placeholder{width:100px;height:100px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-blobs">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-mark">
+      <div class="logo-icon">🎵</div>
+      <div class="logo-text">Sound<span>Scope</span></div>
+    </div>
+    <div class="header-sub">Explorador musical · Spotify × Last.fm</div>
+  </header>
+
+  <!-- SEARCH -->
+  <div class="search-card">
+    <div class="fields">
+      <div class="field">
+        <label for="cancion">Canción</label>
+        <div class="input-wrap">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <input type="text" id="cancion" placeholder="ej. Blinding Lights">
+        </div>
+      </div>
+      <div class="field">
+        <label for="artista">Artista</label>
+        <div class="input-wrap">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <input type="text" id="artista" placeholder="ej. The Weeknd">
+        </div>
+      </div>
+    </div>
+    <button class="btn-search" id="btn" onclick="buscar()">
+      <span class="btn-txt">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Buscar canción
+      </span>
+      <div class="spinner"></div>
+    </button>
+    <div class="error-box" id="err"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="result"></div>
+
+</div>
+
+<script>
+const SID  = "919654899aef448b842eb896802228a9";
+const SKEY = "272367e56ca448feb85a81278526aeba";
+const LFMK = "68d96b347ddb1ea6bc857129383b15e7";
+
+function fmt(n){ return parseInt(n).toLocaleString('es-ES') }
+function ms2time(ms){
+  const s=Math.floor(ms/1000), m=Math.floor(s/60);
+  return `${m}:${String(s%60).padStart(2,'0')}`
+}
+function ms2min(ms){ return ((ms/1000)/60).toFixed(2) }
+
+async function getToken(){
+  const r=await fetch('https://accounts.spotify.com/api/token',{
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({grant_type:'client_credentials',client_id:SID,client_secret:SKEY})
+  });
+  const d=await r.json();
+  if(!d.access_token) throw new Error('No se pudo autenticar con Spotify.');
+  return d.access_token;
+}
+
+function setErr(msg){
+  const e=document.getElementById('err');
+  e.textContent=msg; e.style.display='block';
+}
+function clearErr(){ document.getElementById('err').style.display='none' }
+
+async function buscar(){
+  const c=document.getElementById('cancion').value.trim();
+  const a=document.getElementById('artista').value.trim();
+  if(!c||!a){setErr('Por favor, rellena los dos campos.');return}
+  clearErr();
+  document.getElementById('result').style.display='none';
+  const btn=document.getElementById('btn');
+  btn.classList.add('loading'); btn.disabled=true;
+  try{
+    const token=await getToken();
+    const p=new URLSearchParams({q:`track:${c} artist:${a}`,type:'track',limit:1});
+    const sr=await fetch(`https://api.spotify.com/v1/search?${p}`,{headers:{Authorization:`Bearer ${token}`}});
+    const sd=await sr.json();
+    const items=sd?.tracks?.items;
+    if(!items?.length) throw new Error('No se encontró la canción en Spotify. Intenta con otro nombre.');
+    const track=items[0];
+
+    let lf=null;
+    try{
+      const mainArt=track.artists[0].name;
+      const lp=new URLSearchParams({method:'track.getInfo',api_key:LFMK,artist:mainArt,track:track.name,format:'json',autocorrect:1});
+      const lr=await fetch(`https://ws.audioscrobbler.com/2.0/?${lp}`);
+      const ld=await lr.json();
+      if(ld.track) lf=ld.track;
+    }catch(e){}
+
+    render(track,lf);
+  }catch(e){
+    setErr(e.message||'Error inesperado. Inténtalo de nuevo.');
+  }finally{
+    btn.classList.remove('loading'); btn.disabled=false;
+  }
+}
+
+function render(t,lf){
+  const el=document.getElementById('result');
+  const artistas=t.artists.map(a=>a.name);
+  const main=artistas[0];
+  const collabs=artistas.slice(1);
+  const img=t.album.images?.[0]?.url||'';
+
+  // Spotify data
+  const nombre=t.name;
+  const album=t.album.name;
+  const fecha=t.album.release_date;
+  const totalTracks=t.album.total_tracks;
+  const explicito=t.explicit;
+  const duracion=ms2time(t.duration_ms);
+  const durMin=ms2min(t.duration_ms);
+  const trackId=t.id;
+
+  // Last.fm data
+  const playcount=lf?.playcount;
+  const listeners=lf?.listeners;
+  const tags=lf?.toptags?.tag ? (Array.isArray(lf.toptags.tag)?lf.toptags.tag:[lf.toptags.tag]) : [];
+  const wiki=lf?.wiki;
+  let promedio=null;
+  if(playcount&&listeners&&parseInt(listeners)>0){
+    promedio=(parseInt(playcount)/parseInt(listeners)).toFixed(2);
+  }
+
+  // Bar percentages (reference peaks)
+  const pctPlays = playcount ? Math.min(100,(parseInt(playcount)/200_000_000)*100) : 0;
+  const pctList  = listeners ? Math.min(100,(parseInt(listeners)/5_000_000)*100) : 0;
+  const pctRatio = promedio  ? Math.min(100,(parseFloat(promedio)/50)*100) : 0;
+
+  let html=`
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-bg" style="background-image:url('${img}')"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      ${img
+        ? `<img class="cover-art" src="${img}" alt="Portada">`
+        : `<div class="cover-placeholder">🎵</div>`}
+      <div class="hero-meta">
+        <div class="track-title">${nombre}</div>
+        <div class="track-artist-name">${main}</div>
+        <div class="pill-row">
+          ${explicito ? `<span class="pill red">🔞 Explícito</span>` : `<span class="pill">✅ Limpio</span>`}
+          <span class="pill green">⏱ ${duracion}</span>
+          <span class="pill">${fecha?.slice(0,4)||'—'}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATOS DE SPOTIFY -->
+  <div class="sec-head">Datos de Spotify</div>
+  <div class="info-grid">
+    <div class="info-cell">
+      <div class="info-cell-label">Artista principal</div>
+      <div class="info-cell-val accent">${main}</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-cell-label">Álbum</div>
+      <div class="info-cell-val sm">${album}</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-cell-label">Fecha de lanzamiento</div>
+      <div class="info-cell-val sm">${fecha||'—'}</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-cell-label">Tracks en el álbum</div>
+      <div class="info-cell-val gold">${totalTracks}</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-cell-label">Duración</div>
+      <div class="info-cell-val">${duracion} <span style="font-size:0.7rem;color:var(--muted);font-family:Inter">(${durMin} min)</span></div>
+    </div>
+    <div class="info-cell">
+      <div class="info-cell-label">Lenguaje explícito</div>
+      <div class="info-cell-val ${explicito?'red':''}" style="${explicito?'color:var(--red)':''}">${explicito ? 'Sí' : 'No'}</div>
+    </div>
+  </div>
+  `;
+
+  // Collabs
+  if(collabs.length>0){
+    html+=`
+    <div class="sec-head">Artistas colaboradores</div>
+    <div class="collabs">
+      ${collabs.map(c=>`<div class="collab-chip"><div class="collab-dot"></div>${c}</div>`).join('')}
+    </div>`;
+  }
+
+  // Cover URL
+  if(img){
+    html+=`
+    <div class="sec-head">Portada del álbum</div>
+    <div class="cover-link-wrap">
+      <img class="cover-preview" src="${img}" alt="Portada">
+      <div class="cover-info">
+        <div style="font-size:0.78rem;color:var(--muted2)">URL de imagen original (alta resolución)</div>
+        <div class="cover-url"><a href="${img}" target="_blank">${img}</a></div>
+      </div>
+    </div>`;
+  }
+
+  // Last.fm stats
+  if(lf){
+    html+=`
+    <div class="sec-head">Estadísticas de popularidad — Last.fm</div>
+    <div class="stats-trio">
+      <div class="stat-big plays">
+        <div class="stat-big-icon">📊</div>
+        <div class="stat-big-num">${fmt(playcount)}</div>
+        <div class="stat-big-label">Reproducciones totales</div>
+      </div>
+      <div class="stat-big listeners">
+        <div class="stat-big-icon">👥</div>
+        <div class="stat-big-num">${fmt(listeners)}</div>
+        <div class="stat-big-label">Oyentes únicos</div>
+      </div>
+      ${promedio ? `
+      <div class="stat-big ratio">
+        <div class="stat-big-icon">🔁</div>
+        <div class="stat-big-num">${promedio}</div>
+        <div class="stat-big-label">Promedio repeticiones/oyente</div>
+      </div>` : ''}
+    </div>
+
+    <!-- BARS -->
+    <div class="bar-section">
+      <div class="bar-item">
+        <div class="bar-header">
+          <span class="bar-name">📊 Reproducciones totales</span>
+          <span class="bar-value">${fmt(playcount)}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bf-green" id="bp"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-header">
+          <span class="bar-name">👥 Oyentes únicos</span>
+          <span class="bar-value">${fmt(listeners)}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bf-blue" id="bl"></div></div>
+      </div>
+      ${promedio ? `
+      <div class="bar-item">
+        <div class="bar-header">
+          <span class="bar-name">🔁 Promedio repeticiones/oyente</span>
+          <span class="bar-value">${promedio}×</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bf-gold" id="br"></div></div>
+      </div>` : ''}
+    </div>
+    `;
+  }else{
+    html+=`<div style="font-size:0.78rem;color:var(--muted);text-align:center;padding:1rem 0 1.5rem;background:var(--s1);border:1px solid var(--border);border-radius:16px;margin-bottom:1.5rem">No se encontraron datos de Last.fm para esta canción.</div>`;
+  }
+
+  // Tags
+  if(tags.length>0){
+    html+=`
+    <div class="sec-head">Clasificación musical — géneros / etiquetas</div>
+    <div class="tags-cloud">
+      ${tags.slice(0,10).map((tg,i)=>`<span class="tag-chip ${i===0?'rank1':i===1?'rank2':i===2?'rank3':''}">${i<3?'#'+(i+1)+' ':''}${tg.name}</span>`).join('')}
+    </div>`;
+  }
+
+  // Wiki
+  if(wiki){
+    const resumen = wiki.summary
+      ? wiki.summary.replace(/<a[^>]*>/g,'').replace(/<\/a>/g,'').replace(/Read more on Last\.fm.*$/,'').trim()
+      : null;
+    const publicado = wiki.published||null;
+    const charCount = wiki.content ? wiki.content.length : null;
+
+    html+=`
+    <div class="sec-head">Información de la canción — Last.fm Wiki</div>
+    <div class="wiki-card">
+      ${resumen ? `<div class="wiki-text">${resumen.slice(0,600)}${resumen.length>600?'…':''}</div>` : ''}
+      <div class="wiki-meta">
+        ${publicado ? `<span>📅 Publicado: ${publicado}</span>` : ''}
+        ${charCount ? `<span>📚 Artículo completo: ${fmt(charCount)} caracteres</span>` : ''}
+      </div>
+    </div>`;
+  }
+
+  el.innerHTML=html;
+  el.style.display='block';
+
+  // Animate bars
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      const bp=document.getElementById('bp');
+      const bl=document.getElementById('bl');
+      const br=document.getElementById('br');
+      if(bp) bp.style.width=pctPlays+'%';
+      if(bl) bl.style.width=pctList+'%';
+      if(br) br.style.width=pctRatio+'%';
+    },120);
+  });
+}
+
+// Enter key
+document.addEventListener('keydown',e=>{if(e.key==='Enter')buscar()});
+</script>
+</body>
+</html>

@@ -1,0 +1,1632 @@
+---
+title: "Limpieza_datos"
+author: "Marc Donato Merí"
+date: "2026-04-20"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Limpieza de los datos de Spotify_Youtube.csv:
+
+```{r}
+library(dplyr)
+library(patchwork)
+library(readr)
+library(tidyverse)
+library(ggplot2)
+```
+## Importamos los datos
+
+```{r}
+library(readr)
+data <- read_csv("datos_limpios.csv")
+head(data)
+```
+
+```{r}
+Artistas <- data %>% select(Artist)
+Artistas <- Artistas %>%
+  group_by(Artist) %>%
+  summarise(n = n())
+Artistas
+```
+
+Comprobamos que todos los artistas aparecen 10 veces:
+```{r}
+Menos <- Artistas %>% filter(n != 10)
+Artistas %>% filter(n == 10)
+```
+Hay 30 artistas con menos de 10 registros.
+```{r}
+grafico1 <- data %>%
+  count(Artist) %>%
+  filter(n < 10) %>%
+  slice_head(n = 30) %>%
+  arrange(n) %>%
+  ggplot(aes(x = reorder(Artist, -n), y = n, fill = Artist)) +
+  geom_bar(stat = "identity") +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 12),
+    legend.position = "none"
+  ) +
+  labs(title = "Artistas con menos de 10 registros") +
+  labs(y = "Total") +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      size = 25
+    )
+  )
+grafico1
+ggsave(
+  filename = "grafico_artistas.png",
+  plot = grafico1,
+  width = 17,
+  height = 7,
+  dpi = 300
+)
+```
+# Seguimos Con el analisis de la variable Album_type:
+```{r}
+summary(data$Album_type)
+
+totales_album <- data %>%
+  group_by(Album_type) %>%
+  summarise(Total = n())
+
+grafico2 <- ggplot(totales_album, aes(x = "", y = Total, fill = Album_type)) +
+  geom_bar(stat = "identity") +
+  coord_polar("y") +
+  theme_void() +
+  labs(
+    title = "Agrupación de la canción",
+    fill = "Tipos"
+  ) +
+  theme(
+    # Configuramos el título sin especificar familia de fuente
+    plot.title = element_text(
+      face = "bold", # Mantiene la negrita
+      size = 22, # Mantiene el tamaño grande
+      hjust = 0.5, # Centrado
+      margin = margin(t = 20, b = 10) # Espacio arriba y abajo
+    ),
+    legend.text = element_text(size = 12)
+  )
+
+# Mostrar el gráfico
+grafico2
+
+ggsave(
+  filename = "grafico_tipos_album.png",
+  plot = grafico2,
+  width = 10,
+  height = 8,
+  dpi = 300,
+  bg = "white"
+) # <--- ESTO obliga a que el fondo sea blanco
+```
+
+Vamos a ver Cuantos albumes diferentes tenemos en el dataset:
+```{r}
+albumes <- data %>%
+  group_by(Album) %>%
+  summarise(Total = n()) %>%
+  arrange(desc(Total))
+albumes
+albumes <- head(albumes, 20)
+albumes <- albumes %>%
+  mutate(Album = reorder(Album, -Total))
+
+# 2. Graficamos
+grafico3 <- ggplot(albumes, aes(x = Album, y = Total, fill = Album)) +
+  geom_bar(stat = "identity") +
+  theme_minimal() + # Usamos un tema limpio de base
+  theme(
+    # QUITAMOS los nombres del eje X (ya estarán en la leyenda)
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+
+    # Aumentamos tamaño de números en eje Y
+    axis.text.y = element_text(size = 12),
+
+    # Aumentamos tamaño de títulos de ejes
+    axis.title = element_text(size = 15, face = "bold"),
+
+    # Personalizamos el TÍTULO del gráfico
+    plot.title = element_text(size = 22, face = "bold", hjust = 0.5, margin = margin(t = 20, b = 20)),
+
+    # AJUSTES DE LA LEYENDA
+    legend.title = element_text(size = 17, face = "bold"),
+    legend.text = element_text(size = 15),
+    legend.position = "right" # Puedes poner "bottom" si son nombres muy largos
+  ) +
+  labs(
+    title = "Top 20 álbumes con más canciones",
+    x = "Álbumes (ver leyenda)",
+    y = "Número de canciones",
+    fill = "Álbumes"
+  )
+grafico3
+
+ggsave(
+  filename = "grafico_album.png",
+  plot = grafico3,
+  width = 17,
+  height = 8,
+  dpi = 300,
+  bg = "white"
+)
+```
+Pasamos a la variable Danceability:
+
+```{r}
+summary(data$Danceability)
+
+# 1. Asegúrate de calcular la media antes
+media_dance <- mean(data$Danceability, na.rm = TRUE)
+
+# 2. Gráfico corregido
+grafico4 <- ggplot(data, aes(x = Danceability)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  geom_vline(aes(xintercept = media_dance),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Danceability",
+    x = "Danceability",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() + # Sugiero añadir este para que el fondo sea limpio
+  theme(
+    # Título principal
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+
+    # Títulos de los ejes (Nombres)
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+
+    # Texto de los ejes (Números de la escala)
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_danceability_box <- ggplot(data, aes(x = "", y = Danceability)) +
+  geom_boxplot(width = 0.5, fill = "steelblue", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  labs(
+    title = "Boxplot: Danceability",
+    x = "",
+    y = "Danceability"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico5 <- ggplot(data, aes(sample = Danceability)) +
+  stat_qq(color = "steelblue", alpha = 0.6) + # Los puntos
+  stat_qq_line(color = "red", linewidth = 1) + # La línea de referencia
+  labs(
+    title = "Gráfico Q-Q: Danceability vs Normal",
+    x = "Normal",
+    y = "Danceability"
+  ) +
+  theme_minimal() +
+  theme(
+    # Título principal
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    # Títulos de los ejes (Nombres)
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+
+    # Texto de los ejes (Números de la escala)
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico4 <- grafico4 + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_danceability_box <- grafico_danceability_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico5 <- grafico5 + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_danceability <- grafico4 / (grafico_danceability_box | grafico5) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Danceability",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_danceability
+
+ggsave(
+  filename = "grafico_combinado_danceability.png",
+  plot = grafico_combinado_danceability,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+Pasamos a la variable Energy:
+
+```{r}
+summary(data$Energy)
+
+# 1. Asegúrate de calcular la media antes
+media_energy <- mean(data$Energy, na.rm = TRUE)
+
+# 2. Gráfico corregido
+grafico6 <- ggplot(data, aes(x = Energy)) +
+  geom_histogram(bins = 30, fill = "#66CD00", color = "white") +
+  geom_vline(aes(xintercept = media_energy),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Energy",
+    x = "Energy",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() + # Sugiero añadir este para que el fondo sea limpio
+  theme(
+    # Título principal
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+
+    # Títulos de los ejes (Nombres)
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+
+    # Texto de los ejes (Números de la escala)
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_energy_box <- ggplot(data, aes(x = "", y = Energy)) +
+  geom_boxplot(width = 0.5, fill = "#66CD00", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  labs(
+    title = "Boxplot: Energy",
+    x = "",
+    y = "Energy"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico7 <- ggplot(data, aes(sample = Energy)) +
+  stat_qq(color = "#66CD00", alpha = 0.6) + # Los puntos
+  stat_qq_line(color = "red", linewidth = 1) + # La línea de referencia
+  labs(
+    title = "Gráfico Q-Q: Energy vs Normal",
+    x = "Normal",
+    y = "Energy"
+  ) +
+  theme_minimal() +
+  theme(
+    # Título principal
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    # Títulos de los ejes (Nombres)
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+
+    # Texto de los ejes (Números de la escala)
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico6 <- grafico6 + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_energy_box <- grafico_energy_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico7 <- grafico7 + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_energy <- grafico6 / (grafico_energy_box | grafico7) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Energy",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_energy
+
+ggsave(
+  filename = "grafico_combinado_energy.png",
+  plot = grafico_combinado_energy,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+Pasamos a la variable keys
+
+```{r}
+# 1. Creamos un diccionario o usamos 'case_match' para transformar los números
+data_key <- data %>%
+  filter(Key != -1) %>% # Quitamos las canciones donde no se detectó la nota
+  mutate(Key_Name = case_match(
+    Key,
+    0 ~ "C",
+    1 ~ "C#/Db",
+    2 ~ "D",
+    3 ~ "D#/Eb",
+    4 ~ "E",
+    5 ~ "F",
+    6 ~ "F#/Gb",
+    7 ~ "G",
+    8 ~ "G#/Ab",
+    9 ~ "A",
+    10 ~ "A#/Bb",
+    11 ~ "B"
+  ))
+
+# 2. Ordenar las notas musicalmente (para que no salgan por orden alfabético)
+# Esto es importante para que el eje X siga el orden lógico C, C#, D...
+notas_ordenadas <- c(
+  "C", "C#/Db", "D", "D#/Eb", "E", "F",
+  "F#/Gb", "G", "G#/Ab", "A", "A#/Bb", "B"
+)
+
+data_key$Key_Name <- factor(data_key$Key_Name, levels = notas_ordenadas)
+
+# 3. Graficar
+# 1. Asegúrate de haber corrido el paso anterior de recodificación (data_key)
+
+grafico_keys <- ggplot(data_key, aes(x = Key_Name, fill = Key_Name)) +
+  geom_bar(color = "black", linewidth = 0.3) + # Añadimos un borde fino a las barras
+  scale_fill_viridis_d(option = "plasma", guide = "none") +
+  labs(
+    title = "Frecuencia de Tonalidades Musicales",
+    x = "Nota Musical (Tonalidad)",
+    y = "Cantidad de Canciones"
+  ) +
+  theme_minimal() +
+  theme(
+    # TÍTULO PRINCIPAL
+    plot.title = element_text(face = "bold", size = 26, hjust = 0.5, margin = margin(b = 10)),
+
+    # SUBTÍTULO (opcional pero ayuda a dar contexto)
+    plot.subtitle = element_text(size = 14, hjust = 0.5, color = "gray30", margin = margin(b = 20)),
+
+    # TÍTULOS DE LOS EJES (Nombres de X e Y)
+    axis.title.x = element_text(size = 18, face = "bold", margin = margin(t = 15)),
+    axis.title.y = element_text(size = 18, face = "bold", margin = margin(r = 15)),
+
+    # TEXTO DE LOS EJES (Las notas C, D, E... y los números de frecuencia)
+    axis.text.x = element_text(size = 14, face = "bold", color = "black"),
+    axis.text.y = element_text(size = 14, color = "black"),
+
+    # LÍNEAS DE CUADRÍCULA (Para que sea más fácil seguir el valor)
+    panel.grid.major.x = element_blank(), # Quitamos líneas verticales para limpiar
+    panel.grid.major.y = element_line(color = "gray90")
+  )
+
+# Mostrar el gráfico
+grafico_keys
+
+# Exportar con buen tamaño
+ggsave("grafico_keys.png", plot = grafico_keys, width = 12, height = 8, dpi = 300, bg = "white")
+```
+Pasamos a Loudness:
+
+```{r}
+# Calculamos la media de sonoridad
+media_loudness <- mean(data$Loudness, na.rm = TRUE)
+
+grafico_loudness <- ggplot(data, aes(x = Loudness)) +
+  geom_histogram(bins = 30, fill = "#B4EEB4", color = "white", alpha = 0.8) +
+  geom_vline(xintercept = media_loudness, color = "red", linetype = "dashed", linewidth = 1) +
+  labs(
+    title = "Distribución de la Sonoridad (Loudness)",
+    x = "Sonoridad (dB)",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5),
+    axis.title = element_text(size = 16, face = "bold"),
+    axis.text = element_text(size = 14)
+  )
+```
+```{r}
+grafico_loudness_box <- ggplot(data, aes(x = "", y = Loudness)) +
+  geom_boxplot(width = 0.5, fill = "#B4EEB4", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  labs(
+    title = "Boxplot: Loudness",
+    x = "",
+    y = "Loudness (dB)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico10 <- ggplot(data, aes(sample = Loudness)) +
+  stat_qq(color = "#B4EEB4", alpha = 0.6) + # Los puntos
+  stat_qq_line(color = "red", linewidth = 1) + # La línea de referencia
+  labs(
+    title = "Gráfico Q-Q: Loudness vs Normal",
+    x = "Normal",
+    y = "Loudness"
+  ) +
+  theme_minimal() +
+  theme(
+    # Título principal
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    # Títulos de los ejes (Nombres)
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+
+    # Texto de los ejes (Números de la escala)
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_loudness <- grafico_loudness + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_loudness_box <- grafico_loudness_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico10 <- grafico10 + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_loudness <- grafico_loudness / (grafico_loudness_box | grafico10) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Loudness",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_loudness
+
+ggsave(
+  filename = "grafico_combinado_loudness.png",
+  plot = grafico_combinado_loudness,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Speechiness:
+
+```{r, warning=FALSE}
+summary(data$Speechiness)
+
+media_speechiness <- mean(data$Speechiness, na.rm = TRUE)
+
+grafico_speechiness <- ggplot(data, aes(x = Speechiness)) +
+  geom_histogram(bins = 30, fill = "#FF8C00", color = "white") +
+  geom_vline(aes(xintercept = media_speechiness),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Speechiness",
+    x = "Speechiness",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  scale_x_continuous(limits = c(0, 0.6))
+```
+```{r}
+grafico_speechiness_box <- ggplot(data, aes(x = "", y = Speechiness)) +
+  geom_boxplot(width = 0.5, fill = "#FF8C00", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  labs(
+    title = "Boxplot: Speechiness",
+    x = "",
+    y = "Speechiness"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  coord_cartesian(ylim = c(0, 0.5))
+```
+```{r}
+grafico_qq_speechiness <- ggplot(data, aes(sample = Speechiness)) +
+  stat_qq(color = "#FF8C00", alpha = 0.6) +
+  stat_qq_line(color = "red", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Speechiness vs Normal",
+    x = "Normal",
+    y = "Speechiness"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_speechiness <- grafico_speechiness + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_speechiness_box <- grafico_speechiness_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_speechiness <- grafico_qq_speechiness + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_speechiness <- grafico_speechiness / (grafico_speechiness_box | grafico_qq_speechiness) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Speechiness",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_speechiness
+
+ggsave(
+  filename = "grafico_combinado_speechiness.png",
+  plot = grafico_combinado_speechiness,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Acousticness:
+
+```{r}
+summary(data$Acousticness)
+
+media_acousticness <- mean(data$Acousticness, na.rm = TRUE)
+
+grafico_acousticness <- ggplot(data, aes(x = Acousticness)) +
+  geom_histogram(bins = 30, fill = "#8B4513", color = "white") +
+  geom_vline(aes(xintercept = media_acousticness),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Acousticness",
+    x = "Acousticness",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_acousticness_box <- ggplot(data, aes(x = "", y = Acousticness)) +
+  geom_boxplot(width = 0.5, fill = "#8B4513", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  labs(
+    title = "Boxplot: Acousticness",
+    x = "",
+    y = "Acousticness"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_qq_acousticness <- ggplot(data, aes(sample = Acousticness)) +
+  stat_qq(color = "#8B4513", alpha = 0.6) +
+  stat_qq_line(color = "red", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Acousticness vs Normal",
+    x = "Normal",
+    y = "Acousticness"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_acousticness <- grafico_acousticness + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_acousticness_box <- grafico_acousticness_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_acousticness <- grafico_qq_acousticness + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_acousticness <- grafico_acousticness / (grafico_acousticness_box | grafico_qq_acousticness) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Acousticness",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_acousticness
+
+ggsave(
+  filename = "grafico_combinado_acousticness.png",
+  plot = grafico_combinado_acousticness,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Instrumentalness:
+
+```{r, warning=FALSE}
+summary(data$Instrumentalness)
+
+media_instrumentalness <- mean(data$Instrumentalness, na.rm = TRUE)
+
+grafico_instrumentalness <- ggplot(data, aes(x = Instrumentalness)) +
+  geom_histogram(bins = 30, fill = "#9370DB", color = "white") +
+  geom_vline(aes(xintercept = media_instrumentalness),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Instrumentalness",
+    x = "Instrumentalness",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  scale_x_continuous(trans = scales::pseudo_log_trans(sigma = 1e-6, base = 10), breaks = c(0, 1e-6, 1e-4, 1e-2, 1), labels = scales::scientific)
+```
+```{r}
+grafico_instrumentalness_box <- ggplot(data, aes(x = "", y = Instrumentalness)) +
+  geom_boxplot(width = 0.5, fill = "#9370DB", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  labs(
+    title = "Boxplot: Instrumentalness",
+    x = "",
+    y = "Instrumentalness"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  scale_y_continuous(trans = scales::pseudo_log_trans(sigma = 1e-6, base = 10), breaks = c(0, 1e-6, 1e-4, 1e-2, 1), labels = scales::scientific)
+```
+```{r}
+grafico_qq_instrumentalness <- ggplot(data, aes(sample = Instrumentalness)) +
+  stat_qq(color = "#9370DB", alpha = 0.6) +
+  stat_qq_line(color = "red", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Instrumentalness vs Normal",
+    x = "Normal",
+    y = "Instrumentalness"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  scale_y_continuous(trans = scales::pseudo_log_trans(sigma = 1e-6, base = 10), breaks = c(0, 1e-6, 1e-4, 1e-2, 1), labels = scales::scientific)
+
+grafico_instrumentalness <- grafico_instrumentalness + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_instrumentalness_box <- grafico_instrumentalness_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_instrumentalness <- grafico_qq_instrumentalness + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_instrumentalness <- grafico_instrumentalness / (grafico_instrumentalness_box | grafico_qq_instrumentalness) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Instrumentalness",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_instrumentalness
+
+ggsave(
+  filename = "grafico_combinado_instrumentalness.png",
+  plot = grafico_combinado_instrumentalness,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Liveness:
+
+```{r, warning=FALSE}
+summary(data$Liveness)
+
+media_liveness <- mean(data$Liveness, na.rm = TRUE)
+
+grafico_liveness <- ggplot(data, aes(x = Liveness)) +
+  geom_histogram(bins = 30, fill = "#20B2AA", color = "white") +
+  geom_vline(aes(xintercept = media_liveness),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Liveness",
+    x = "Liveness",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  scale_x_continuous(limits = c(0, 0.8))
+```
+```{r}
+grafico_liveness_box <- ggplot(data, aes(x = "", y = Liveness)) +
+  geom_boxplot(width = 0.5, fill = "#20B2AA", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  labs(
+    title = "Boxplot: Liveness",
+    x = "",
+    y = "Liveness"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  coord_cartesian(ylim = c(0, 0.7))
+```
+```{r}
+grafico_qq_liveness <- ggplot(data, aes(sample = Liveness)) +
+  stat_qq(color = "#20B2AA", alpha = 0.6) +
+  stat_qq_line(color = "red", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Liveness vs Normal",
+    x = "Normal",
+    y = "Liveness"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_liveness <- grafico_liveness + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_liveness_box <- grafico_liveness_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_liveness <- grafico_qq_liveness + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_liveness <- grafico_liveness / (grafico_liveness_box | grafico_qq_liveness) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Liveness",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_liveness
+
+ggsave(
+  filename = "grafico_combinado_liveness.png",
+  plot = grafico_combinado_liveness,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Valence:
+
+```{r}
+summary(data$Valence)
+
+media_valence <- mean(data$Valence, na.rm = TRUE)
+
+grafico_valence <- ggplot(data, aes(x = Valence)) +
+  geom_histogram(bins = 30, fill = "#FFD700", color = "white") +
+  geom_vline(aes(xintercept = media_valence),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Valence",
+    x = "Valence",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_valence_box <- ggplot(data, aes(x = "", y = Valence)) +
+  geom_boxplot(width = 0.5, fill = "#FFD700", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  labs(
+    title = "Boxplot: Valence",
+    x = "",
+    y = "Valence"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_qq_valence <- ggplot(data, aes(sample = Valence)) +
+  stat_qq(color = "#FFD700", alpha = 0.6) +
+  stat_qq_line(color = "red", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Valence vs Normal",
+    x = "Normal",
+    y = "Valence"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_valence <- grafico_valence + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_valence_box <- grafico_valence_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_valence <- grafico_qq_valence + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_valence <- grafico_valence / (grafico_valence_box | grafico_qq_valence) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Valence",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_valence
+
+ggsave(
+  filename = "grafico_combinado_valence.png",
+  plot = grafico_combinado_valence,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Tempo:
+
+```{r}
+summary(data$Tempo)
+
+media_tempo <- mean(data$Tempo, na.rm = TRUE)
+
+grafico_tempo <- ggplot(data, aes(x = Tempo)) +
+  geom_histogram(bins = 30, fill = "#DC143C", color = "white") +
+  geom_vline(aes(xintercept = media_tempo),
+    color = "blue",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Tempo",
+    x = "Tempo (BPM)",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_tempo_box <- ggplot(data, aes(x = "", y = Tempo)) +
+  geom_boxplot(width = 0.5, fill = "#DC143C", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  labs(
+    title = "Boxplot: Tempo",
+    x = "",
+    y = "Tempo (BPM)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_qq_tempo <- ggplot(data, aes(sample = Tempo)) +
+  stat_qq(color = "#DC143C", alpha = 0.6) +
+  stat_qq_line(color = "blue", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Tempo vs Normal",
+    x = "Normal",
+    y = "Tempo"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_tempo <- grafico_tempo + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_tempo_box <- grafico_tempo_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_tempo <- grafico_qq_tempo + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_tempo <- grafico_tempo / (grafico_tempo_box | grafico_qq_tempo) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Tempo",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_tempo
+
+ggsave(
+  filename = "grafico_combinado_tempo.png",
+  plot = grafico_combinado_tempo,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Duration_ms:
+
+```{r, warning=FALSE}
+summary(data$Duration_ms)
+
+# Convertimos a minutos para mejor interpretación
+data$Duration_min <- data$Duration_ms / 60000
+
+media_duration <- mean(data$Duration_min, na.rm = TRUE)
+
+grafico_duration <- ggplot(data, aes(x = Duration_min)) +
+  geom_histogram(bins = 30, fill = "#4169E1", color = "white") +
+  geom_vline(aes(xintercept = media_duration),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de la Duración de las Canciones",
+    x = "Duración (minutos)",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  scale_x_continuous(limits = c(0, 8))
+```
+```{r}
+grafico_duration_box <- ggplot(data, aes(x = "", y = Duration_min)) +
+  geom_boxplot(width = 0.5, fill = "#4169E1", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  labs(
+    title = "Boxplot: Duración",
+    x = "",
+    y = "Duración (minutos)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  coord_cartesian(ylim = c(0, 10))
+```
+```{r}
+grafico_qq_duration <- ggplot(data, aes(sample = Duration_min)) +
+  stat_qq(color = "#4169E1", alpha = 0.6) +
+  stat_qq_line(color = "red", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Duración vs Normal",
+    x = "Normal",
+    y = "Duración (min)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_duration <- grafico_duration + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_duration_box <- grafico_duration_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_duration <- grafico_qq_duration + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_duration <- grafico_duration / (grafico_duration_box | grafico_qq_duration) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Duration",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_duration
+
+ggsave(
+  filename = "grafico_combinado_duration.png",
+  plot = grafico_combinado_duration,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Views (YouTube):
+
+```{r, warning=FALSE}
+summary(data$Views)
+
+grafico_views <- ggplot(data, aes(x = Views)) +
+  geom_histogram(bins = 30, fill = "#FF4500", color = "white") +
+  geom_vline(aes(xintercept = mean(Views)),
+    color = "blue",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Views (YouTube)",
+    x = "Views",
+    y = "Frecuencia"
+  ) +
+  scale_x_continuous(labels = scales::comma, limits = c(0, 4e8)) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 12),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_views_box <- ggplot(data, aes(x = "", y = Views)) +
+  geom_boxplot(width = 0.5, fill = "#FF4500", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Boxplot: Views",
+    x = "",
+    y = "Views"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  coord_cartesian(ylim = c(0, 3e8))
+```
+```{r}
+grafico_qq_views <- ggplot(data, aes(sample = Views)) +
+  stat_qq(color = "#FF4500", alpha = 0.6) +
+  stat_qq_line(color = "blue", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Views vs Normal",
+    x = "Normal",
+    y = "Views"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_views <- grafico_views + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_views_box <- grafico_views_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_views <- grafico_qq_views + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_views <- grafico_views / (grafico_views_box | grafico_qq_views) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Views",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_views
+
+ggsave(
+  filename = "grafico_combinado_views.png",
+  plot = grafico_combinado_views,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Likes (YouTube):
+
+```{r, warning=FALSE}
+summary(data$Likes_imp)
+
+grafico_likes <- ggplot(data, aes(x = Likes_imp)) +
+  geom_histogram(bins = 30, fill = "#1DB954", color = "white") +
+  geom_vline(aes(xintercept = mean(Likes_imp)),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Likes (YouTube)",
+    x = "Likes",
+    y = "Frecuencia"
+  ) +
+  scale_x_continuous(labels = scales::comma, limits = c(0, 3e6)) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 12),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_likes_box <- ggplot(data, aes(x = "", y = Likes_imp)) +
+  geom_boxplot(width = 0.5, fill = "#1DB954", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Boxplot: Likes",
+    x = "",
+    y = "Likes"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  coord_cartesian(ylim = c(0, 2e6))
+```
+```{r}
+grafico_qq_likes <- ggplot(data, aes(sample = Likes_imp)) +
+  stat_qq(color = "#1DB954", alpha = 0.6) +
+  stat_qq_line(color = "red", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Likes vs Normal",
+    x = "Normal",
+    y = "Likes"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_likes <- grafico_likes + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_likes_box <- grafico_likes_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_likes <- grafico_qq_likes + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_likes <- grafico_likes / (grafico_likes_box | grafico_qq_likes) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Likes",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_likes
+
+ggsave(
+  filename = "grafico_combinado_likes.png",
+  plot = grafico_combinado_likes,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Comments (YouTube):
+
+```{r, warning=FALSE}
+summary(data$Comments_imp)
+
+grafico_comments <- ggplot(data, aes(x = Comments_imp)) +
+  geom_histogram(bins = 30, fill = "#FF69B4", color = "white") +
+  geom_vline(aes(xintercept = mean(Comments_imp)),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Comments (YouTube)",
+    x = "Comments",
+    y = "Frecuencia"
+  ) +
+  scale_x_continuous(labels = scales::comma, limits = c(0, 1e5)) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 12),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_comments_box <- ggplot(data, aes(x = "", y = Comments_imp)) +
+  geom_boxplot(width = 0.5, fill = "#FF69B4", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Boxplot: Comments",
+    x = "",
+    y = "Comments"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  coord_cartesian(ylim = c(0, 5e4))
+```
+```{r}
+grafico_qq_comments <- ggplot(data, aes(sample = Comments_imp)) +
+  stat_qq(color = "#FF69B4", alpha = 0.6) +
+  stat_qq_line(color = "red", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Comments vs Normal",
+    x = "Normal",
+    y = "Comments"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_comments <- grafico_comments + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_comments_box <- grafico_comments_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_comments <- grafico_qq_comments + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_comments <- grafico_comments / (grafico_comments_box | grafico_qq_comments) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Comments",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_comments
+
+ggsave(
+  filename = "grafico_combinado_comments.png",
+  plot = grafico_combinado_comments,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable Stream (Spotify):
+
+```{r, warning=FALSE}
+summary(data$Stream_imp)
+
+grafico_stream <- ggplot(data, aes(x = Stream_imp)) +
+  geom_histogram(bins = 30, fill = "#1ED760", color = "white") +
+  geom_vline(aes(xintercept = mean(Stream_imp)),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución de Streams (Spotify)",
+    x = "Streams",
+    y = "Frecuencia"
+  ) +
+  scale_x_continuous(labels = scales::comma, limits = c(0, 6e8)) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 12),
+    axis.text.y = element_text(size = 14)
+  )
+```
+```{r}
+grafico_stream_box <- ggplot(data, aes(x = "", y = Stream_imp)) +
+  geom_boxplot(width = 0.5, fill = "#1ED760", color = "black", outlier.color = "red", outlier.size = 1.5, alpha = 0.6) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Boxplot: Streams",
+    x = "",
+    y = "Streams"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  ) +
+  coord_cartesian(ylim = c(0, 5e8))
+```
+```{r}
+grafico_qq_stream <- ggplot(data, aes(sample = Stream_imp)) +
+  stat_qq(color = "#1ED760", alpha = 0.6) +
+  stat_qq_line(color = "red", linewidth = 1) +
+  labs(
+    title = "Gráfico Q-Q: Stream vs Normal",
+    x = "Normal",
+    y = "Stream"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14)
+  )
+
+grafico_stream <- grafico_stream + labs(title = "Histograma") + theme(plot.title = element_text(size = 16))
+grafico_stream_box <- grafico_stream_box + labs(title = "Boxplot") + theme(plot.title = element_text(size = 16))
+grafico_qq_stream <- grafico_qq_stream + labs(title = "Q-Q Plot") + theme(plot.title = element_text(size = 16))
+
+grafico_combinado_stream <- grafico_stream / (grafico_stream_box | grafico_qq_stream) +
+  plot_layout(heights = c(2, 1)) +
+  plot_annotation(
+    title = "Análisis de Distribución: Stream",
+    theme = theme(plot.title = element_text(size = 24, face = "bold", hjust = 0.5))
+  )
+
+grafico_combinado_stream
+
+ggsave(
+  filename = "grafico_combinado_stream.png",
+  plot = grafico_combinado_stream,
+  width = 18,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable categórica Licensed:
+
+```{r}
+summary(as.factor(data$Licensed))
+
+# Conteo de valores
+totales_licensed <- data %>%
+  filter(!is.na(Licensed)) %>%
+  group_by(Licensed) %>%
+  summarise(Total = n()) %>%
+  mutate(Licensed = ifelse(Licensed == TRUE, "Con licencia", "Sin licencia"))
+
+# Bar plot
+grafico_licensed_bar <- ggplot(totales_licensed, aes(x = Licensed, y = Total, fill = Licensed)) +
+  geom_bar(stat = "identity", color = "black", linewidth = 0.3) +
+  scale_fill_manual(values = c("Con licencia" = "#2E86C1", "Sin licencia" = "#E74C3C")) +
+  labs(
+    title = "Distribución de Licencias",
+    x = "Licencia",
+    y = "Cantidad de Canciones",
+    fill = "Tipo"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14, face = "bold"),
+    axis.text.y = element_text(size = 14),
+    legend.position = "none"
+  )
+
+# Pie chart de Licensed
+grafico_licensed_pie <- ggplot(totales_licensed, aes(x = "", y = Total, fill = Licensed)) +
+  geom_bar(stat = "identity") +
+  coord_polar("y") +
+  scale_fill_manual(values = c("Con licencia" = "#2E86C1", "Sin licencia" = "#E74C3C")) +
+  theme_void() +
+  labs(
+    title = "Proporción de Licencias",
+    fill = "Tipo"
+  ) +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(t = 20, b = 10)),
+    legend.text = element_text(size = 12)
+  )
+
+# Combinar los dos gráficos (Barra + Pie)
+grafico_combinado_licensed <- grafico_licensed_bar | grafico_licensed_pie
+
+grafico_combinado_licensed
+
+ggsave(
+  filename = "grafico_combinado_licensed.png",
+  plot = grafico_combinado_licensed,
+  width = 18,
+  height = 8,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+Pasamos a la variable categórica official_video:
+
+```{r}
+summary(as.factor(data$official_video))
+
+# Conteo de valores
+totales_official <- data %>%
+  filter(!is.na(official_video)) %>%
+  group_by(official_video) %>%
+  summarise(Total = n()) %>%
+  mutate(official_video = ifelse(official_video == TRUE, "Video Oficial", "No Oficial"))
+
+# Bar plot
+grafico_official_bar <- ggplot(totales_official, aes(x = official_video, y = Total, fill = official_video)) +
+  geom_bar(stat = "identity", color = "black", linewidth = 0.3) +
+  scale_fill_manual(values = c("Video Oficial" = "#27AE60", "No Oficial" = "#F39C12")) +
+  labs(
+    title = "Distribución de Videos Oficiales",
+    x = "Tipo de Video",
+    y = "Cantidad de Canciones",
+    fill = "Tipo"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(b = 20)),
+    axis.title.x = element_text(size = 16, face = "bold", margin = margin(t = 10)),
+    axis.title.y = element_text(size = 16, face = "bold", margin = margin(r = 35, l = 15)),
+    axis.text.x = element_text(size = 14, face = "bold"),
+    axis.text.y = element_text(size = 14),
+    legend.position = "none"
+  )
+
+# Pie chart de official_video
+grafico_official_pie <- ggplot(totales_official, aes(x = "", y = Total, fill = official_video)) +
+  geom_bar(stat = "identity") +
+  coord_polar("y") +
+  scale_fill_manual(values = c("Video Oficial" = "#27AE60", "No Oficial" = "#F39C12")) +
+  theme_void() +
+  labs(
+    title = "Proporción de Videos Oficiales",
+    fill = "Tipo"
+  ) +
+  theme(
+    plot.title = element_text(face = "bold", size = 22, hjust = 0.5, margin = margin(t = 20, b = 10)),
+    legend.text = element_text(size = 12)
+  )
+
+# Combinar los dos gráficos (Barra + Pie)
+grafico_combinado_official <- grafico_official_bar | grafico_official_pie
+
+grafico_combinado_official
+
+ggsave(
+  filename = "grafico_combinado_official.png",
+  plot = grafico_combinado_official,
+  width = 18,
+  height = 8,
+  dpi = 300,
+  bg = "white"
+)
+```
+```{r}
+chanel <- data %>%
+  group_by(Channel) %>%
+  summarise(Total = n()) %>%
+  arrange(desc(Total))
+chanel <- head(chanel, 10)
+
+grafico_channel <- ggplot(chanel, aes(x = reorder(Channel, -Total), y = Total, fill = Channel)) +
+  geom_bar(stat = "identity", color = "black", linewidth = 0.5) +
+  theme_minimal() +
+  labs(title = "Top 10 Canales con más registros", x = "Canal", y = "Total") +
+  theme(
+    text = element_text(color = "black"),
+    plot.title = element_text(
+      face = "bold",
+      size = 28,
+      hjust = 0.5,
+      color = "black",
+      margin = margin(b = 20)
+    ),
+    axis.title.x = element_text(size = 18, face = "bold", color = "black", margin = margin(t = 15)),
+    axis.title.y = element_text(size = 18, face = "bold", color = "black", margin = margin(r = 15)),
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 15, face = "bold", color = "black"),
+    axis.text.y = element_text(size = 15, face = "bold", color = "black"),
+    legend.position = "none",
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+
+grafico_channel
+
+ggsave(
+  filename = "grafico_channel.png",
+  plot = grafico_channel,
+  width = 17,
+  height = 9,
+  dpi = 300,
+  bg = "white"
+)
+```
+
